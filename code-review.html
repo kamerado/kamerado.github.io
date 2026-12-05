@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Code Review · CS 499 ePortfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body style="--c:#b07a00">
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html"><i></i>Kamerado · CS 499 ePortfolio</a>
+    <ul class="nav">
+      <li><a href="index.html">Self-assessment</a></li>
+      <li><a href="code-review.html" style="--c:var(--amber)" aria-current="page"><b></b>Code review</a></li>
+      <li><a href="enhancement-1.html" style="--c:var(--red)"><b></b>Design</a></li>
+      <li><a href="enhancement-2.html" style="--c:var(--blue)"><b></b>Algorithms</a></li>
+      <li><a href="enhancement-3.html" style="--c:var(--green)"><b></b>Databases</a></li>
+    </ul>
+  </div>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap">
+    <div class="linehead" style="--c:var(--amber)"><span class="dot"></span><span class="bar"></span><span style="color:#b07a00">Start of the line · Informal code review</span></div>
+    <h1>Code review of the original course planner</h1>
+    <p class="lede">A screencast walkthrough of my CS 300 Project Two code before any enhancements: what it does, where it falls short, and what I planned for each category.</p>
+
+    <div class="video" style="margin-top:28px">
+      <!-- Replace this block with your YouTube embed, for example:
+      <iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID" title="CS 499 code review" allowfullscreen></iframe>
+      -->
+      <div><div class="play"></div><strong>Code review video</strong><br><span class="small" style="color:#8b95a3">Video coming soon</span></div>
+    </div>
+    <p class="small" style="margin-top:10px">Can't see the video? <a href="#">Watch it on YouTube</a>.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>What the review covers</h2>
+    <div class="grid3">
+      <div class="card" style="--c:var(--amber)"><h3>Existing functionality</h3><p>The program asks for a CSV file, parses it by hand into rows, loads each course into a binary search tree, and offers a menu to print every course in order or look up one course with its prerequisites.</p></div>
+      <div class="card" style="--c:var(--amber)"><h3>Code analysis</h3><p>Structure, logic, efficiency, security, testing and documentation, reviewed against a checklist. The findings below are annotated directly in the review copy of the code.</p></div>
+      <div class="card" style="--c:var(--amber)"><h3>Planned enhancements</h3><p>One plan per category, each tied to specific skills and to the five program outcomes.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Key findings and the plan for each</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th style="width:22%">Category</th><th>Findings in the original</th><th>Planned enhancement</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong style="color:var(--red)">Software design and engineering</strong></td>
+            <td>All code in one ~600-line <code>main.cpp</code>. <code>FileToRows()</code> leaks a <code>new Row()</code> per line (Valgrind: 216 bytes definitely lost in 9 blocks). <code>exit(1)</code> inside helpers. Menu input crashes on out-of-range numbers and accepts <code>1abc</code>. Printing before loading dereferences a null root. The tree could be copied, causing a double free. Unused POSIX headers break Windows builds; stale comments from earlier labs.</td>
+            <td>Split into modules, replace raw pointers with <code>std::unique_ptr</code>, make the tree non-copyable, harden input, use typed exceptions, add CMake, GoogleTest, sanitizers and CI.</td>
+          </tr>
+          <tr>
+            <td><strong style="color:var(--blue)">Algorithms and data structures</strong></td>
+            <td>The binary search tree is unbalanced. Catalogs usually arrive sorted, so the tree becomes a linked list: O(n) search and O(n²) loading. Recursive deletion can overflow the stack on a deep tree. Removing a node with two children copies the item but not its key, corrupting order. Prerequisites are only printed, never analyzed, and circular prerequisites go undetected.</td>
+            <td>Self-balancing AVL tree, a directed prerequisite graph with topological sort, cycle detection and depth-first search, and benchmarks comparing old and new.</td>
+          </tr>
+          <tr>
+            <td><strong style="color:var(--green)">Databases</strong></td>
+            <td>No persistence: the read-only CSV is reparsed every run. Courses cannot be added, edited or removed. Duplicate IDs and prerequisites that don't exist are silently accepted.</td>
+            <td>A storage interface with CSV and SQLite backends, a normalized schema with constraints, parameterized queries, transactions, and full create, read, update and delete support.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="btns">
+      <a class="btn solid" href="https://github.com/kamerado/CS499-Capstone/tree/main/CS300-capstone/CS-300-Project2">Annotated review copy</a>
+      <a class="btn" href="https://github.com/kamerado/CS499-Capstone/blob/main/CS300/CS-300-Project2/main.cpp">Original main.cpp</a>
+      <a class="btn" href="https://github.com/kamerado/CS499-Capstone/blob/main/CS300-capstone-after/CS-300-Project2/memory_tests/valgrind_before.txt">Valgrind report (before)</a>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap pager">
+    <a href="index.html"><small>← Previous</small><b>Self-assessment</b></a>
+    <a class="next" href="enhancement-1.html" style="--c:var(--red)"><small>Next →</small><b>Enhancement 1: Software design</b></a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Kamerado · CS 499 Computer Science Capstone · Southern New Hampshire University</span>
+    <span><a href="https://github.com/kamerado">github.com/kamerado</a></span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>CS 499 ePortfolio</title>
+<meta name="description" content="Computer Science ePortfolio: one C++ course planner enhanced in software design, algorithms and data structures, and databases.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html"><i></i>Kamerado · CS 499 ePortfolio</a>
+    <ul class="nav">
+      <li><a href="index.html" aria-current="page">Self-assessment</a></li>
+      <li><a href="code-review.html" style="--c:var(--amber)"><b></b>Code review</a></li>
+      <li><a href="enhancement-1.html" style="--c:var(--red)"><b></b>Design</a></li>
+      <li><a href="enhancement-2.html" style="--c:var(--blue)"><b></b>Algorithms</a></li>
+      <li><a href="enhancement-3.html" style="--c:var(--green)"><b></b>Databases</a></li>
+    </ul>
+  </div>
+</header>
+
+<main>
+<section class="band hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <p class="small" style="font-weight:700;color:var(--ink)">B.S. Computer Science · Southern New Hampshire University</p>
+        <h1>Backend and systems software, built to be proven correct</h1>
+        <p class="lede">One C++ program from my data structures course, taken through three rounds of professional engineering: a safer design, faster algorithms, and a real database.</p>
+        <div class="btns">
+          <a class="btn solid" href="#self-assessment">Read my self-assessment</a>
+          <a class="btn" href="https://github.com/kamerado/CS499-Capstone">Source on GitHub</a>
+        </div>
+      </div>
+      <div class="facts">
+        <div><b>598 → 3,100</b>lines of C++, one file to 20 modules</div>
+        <div><b>200+</b>GoogleTest unit tests in six suites</div>
+        <div><b>198×</b>faster loading of a sorted 8,192-course catalog</div>
+        <div><b>0</b>memory errors under ASan, UBSan and Valgrind</div>
+      </div>
+    </div>
+
+    <nav class="route" aria-label="The artifact's journey">
+      <a class="stop" href="code-review.html" style="--c:var(--amber);--c2:#b07a00">
+        <span class="dot"></span><span class="k">Start · Code review</span>
+        <span class="t">CS 300 course planner</span>
+        <span class="d">A single-file C++ program that loads courses into a binary search tree.</span>
+        <span class="fig">9 blocks<small>leaked at exit (Valgrind)</small></span>
+      </a>
+      <a class="stop" href="enhancement-1.html" style="--c:var(--red)">
+        <span class="dot"></span><span class="k">Enhancement 1</span>
+        <span class="t">Software design and engineering</span>
+        <span class="d">Modules, smart pointers, hardened input, CMake, tests and sanitizer CI.</span>
+        <span class="fig">0 errors<small>ASan, UBSan, Valgrind</small></span>
+      </a>
+      <a class="stop" href="enhancement-2.html" style="--c:var(--blue)">
+        <span class="dot"></span><span class="k">Enhancement 2</span>
+        <span class="t">Algorithms and data structures</span>
+        <span class="d">Self-balancing AVL tree, prerequisite graph, cycle detection, benchmarks.</span>
+        <span class="fig">8,192 → 14<small>tree height on sorted input</small></span>
+      </a>
+      <a class="stop" href="enhancement-3.html" style="--c:var(--green)">
+        <span class="dot"></span><span class="k">Enhancement 3</span>
+        <span class="t">Databases</span>
+        <span class="d">Repository interface, normalized SQLite schema, transactions, CRUD.</span>
+        <span class="fig">100%<small>parameterized queries</small></span>
+      </a>
+    </nav>
+  </div>
+</section>
+
+<section class="band" id="self-assessment">
+  <div class="wrap cols">
+    <aside>
+      <h2 style="font-size:22px">Professional self-assessment</h2>
+      <ul class="toc">
+        <li><a href="#growth">Growth through the program</a></li>
+        <li><a href="#collaboration">Collaborating in a team</a></li>
+        <li><a href="#stakeholders">Communicating with stakeholders</a></li>
+        <li><a href="#dsa">Data structures and algorithms</a></li>
+        <li><a href="#se-db">Software engineering and databases</a></li>
+        <li><a href="#security">Security</a></li>
+        <li><a href="#fit">How the artifacts fit together</a></li>
+      </ul>
+    </aside>
+    <article class="prose">
+      <h2 id="growth">I judge code by what happens when things go wrong</h2>
+      <p>When I started the Computer Science program at Southern New Hampshire University, I considered a program finished when it produced the right output on the sample data. Completing my coursework and this capstone changed that standard. I now judge software by how it behaves with unexpected input, how it holds up when the data grows, whether it can be misused, and whether a change can be verified automatically. That shift is the clearest measure of my growth, and it is what I want an employer to see in this portfolio.</p>
+      <p>My goal is to work in backend and systems software engineering, including IoT, with a continuing interest in reverse engineering. Those roles depend on code that is efficient, reliable and secure, often written in C or C++ and often under tight resource limits. The program gave me the foundations, and the ePortfolio gave me a place to prove them: every claim on this site links to code, tests or measurements that anyone can check. Building it also clarified my values as an engineer. I want to make claims I can back with evidence, leave code better documented than I found it, and treat performance and security as design requirements rather than fixes applied later.</p>
+
+      <h2 id="collaboration">Collaborating in a team environment</h2>
+      <p>In CS 250, Software Development Lifecycle, I worked within the Scrum framework and learned how each role, from product owner to developer to tester, contributes to a shared result. Writing user stories, estimating work and adapting when requirements changed mid-sprint taught me that good software depends on planning and communication as much as on code. I learned that a team moves faster when work is broken into small pieces that can be reviewed and tested independently.</p>
+      <p>I applied those habits to this capstone even though I was the only developer. The project lives in a public GitHub repository with a detailed README, a clear module layout and comments written for the next developer. A GitHub Actions pipeline builds the code and runs the full test suite, including a sanitizer build, on every push. Those checks are what allow a team to accept changes from many contributors safely: no one has to remember to run the tests, and a broken change is caught before it reaches anyone else.</p>
+
+      <h2 id="stakeholders">Communicating with stakeholders</h2>
+      <p>CS 319, UI/UX Design and Development, taught me to start from the people who use software and to present information in the form they need. I carried that into how I communicate technical work. My code review video was aimed at a manager or peer rather than at an expert, so I focused on what the code did, what was wrong with it and why each change mattered. My enhancement narratives explain decisions in plain language, and the benchmark charts and tree visualizations let a reader see a performance problem instead of taking my word for it.</p>
+      <p>The planner itself is designed around its stakeholder, an academic advisor. Error messages name the exact line or course that needs fixing, the menu rejects invalid input instead of guessing, and new features such as "courses I can take next" answer questions an advisor actually asks.</p>
+
+      <h2 id="dsa">Data structures and algorithms</h2>
+      <p>In CS 300, Data Structures and Algorithms, I implemented vectors, linked lists, hash tables and binary search trees and measured their performance. I learned to choose a structure by the cost of the operations a program needs, not by habit. CS 370, Current and Emerging Trends in Computer Science, extended this to search and learning algorithms in a reinforcement learning project.</p>
+      <p>The capstone pushed this further. I identified that course catalogs usually arrive sorted, which turns an unbalanced binary search tree into a linked list. I replaced it with a self-balancing AVL tree and proved the difference with benchmarks: on a sorted catalog of 8,192 courses, the original tree had a height of 8,192 and the AVL tree a height of 14. I also modeled prerequisites as a directed graph and used Kahn's algorithm and depth-first search to plan terms and detect circular prerequisites. Just as important, I measured where the AVL tree is not faster and explained the trade-off honestly.</p>
+
+      <h2 id="se-db">Software engineering and databases</h2>
+      <p>CS 330, Computational Graphics and Visualization, gave me experience organizing a larger C++ codebase into classes with clear responsibilities, and my software engineering courses taught me testing, version control and the development lifecycle. In the capstone I used industry-standard tools throughout: CMake, GoogleTest, Google Benchmark, AddressSanitizer, UndefinedBehaviorSanitizer, Valgrind and GitHub Actions. I applied RAII and smart pointers so memory ownership is explicit, and I used the dependency-inversion principle so the program depends on a storage interface rather than on any one backend.</p>
+      <p>For databases, I designed a normalized SQLite schema with primary keys, foreign keys and check constraints, so the database itself rejects bad data even if the application has a bug. Every write runs in a transaction, every query is parameterized, and SQLite handles are wrapped in RAII classes. One set of contract tests runs against every storage backend, which shows that the design really is interchangeable.</p>
+
+      <h2 id="security">Security</h2>
+      <p>CS 305, Software Security, and CS 405, Secure Coding, taught me to treat all input as untrusted, to look for memory and injection vulnerabilities, and to fix flaws at their root cause. CS 410, Reverse Software Engineering, taught me to read compiled code and see software the way an attacker does. Together they gave me a security mindset that shaped every enhancement in this portfolio.</p>
+      <p>In the course planner, that meant finding and removing memory leaks, a use-after-free and a potential double free; hardening both the menu and the CSV parser against malformed input; replacing a recursive destructor that a large unbalanced tree could crash with a stack overflow; and using only parameterized SQL, verified by a test that stores an injection string as plain data. I verified each fix with tools rather than assumptions.</p>
+
+      <h2 id="fit">How the artifacts fit together</h2>
+      <p>I chose to enhance a single artifact, my CS 300 ABCU course planner, in all three categories. Following one program through every stage shows how design decisions build on each other, which is how real software evolves.</p>
+      <ul class="clean">
+        <li style="--c:var(--amber)"><a href="code-review.html"><strong>Code review.</strong></a> A walkthrough of the original program, the defects I found, and my plan for each category.</li>
+        <li style="--c:var(--red)"><a href="enhancement-1.html"><strong>Software design and engineering.</strong></a> The foundation: a modular, memory-safe, tested codebase with continuous integration.</li>
+        <li style="--c:var(--blue)"><a href="enhancement-2.html"><strong>Algorithms and data structures.</strong></a> Built on that foundation: a balanced tree and a prerequisite graph, with benchmarks that prove the improvement.</li>
+        <li style="--c:var(--green)"><a href="enhancement-3.html"><strong>Databases.</strong></a> The final layer: persistent, validated storage behind an interface, with the tree and graph acting as a fast in-memory cache.</li>
+      </ul>
+      <p>Each enhancement depended on the one before it. The modular structure made it possible to add a second tree and a graph without touching the parser, and the clear separation between storage and logic made it possible to add a database without changing the menu. Together they show the full range of what I bring to a team: careful design, sound algorithmic reasoning, secure data handling, and clear communication of all three.</p>
+    </article>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Course outcomes across the portfolio</h2>
+    <p class="lede">Where each Computer Science program outcome is demonstrated.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Outcome</th><th style="text-align:center">Code review</th><th style="text-align:center">Design</th><th style="text-align:center">Algorithms</th><th style="text-align:center">Databases</th><th>Evidence</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1. Collaborative environments</strong></td><td class="c yes">●</td><td class="c yes">●</td><td class="c part">◐</td><td class="c yes">●</td><td>Public repo and README, CI on every push, interface contract tests other developers can run</td></tr>
+          <tr><td><strong>2. Professional communication</strong></td><td class="c yes">●</td><td class="c yes">●</td><td class="c yes">●</td><td class="c yes">●</td><td>Code review video, narratives, benchmark charts, tree visualizations, this site</td></tr>
+          <tr><td><strong>3. Algorithmic design and trade-offs</strong></td><td class="c yes">●</td><td class="c part">◐</td><td class="c yes">●</td><td class="c yes">●</td><td>AVL tree, prerequisite graph, benchmarks, database-as-truth with in-memory cache</td></tr>
+          <tr><td><strong>4. Well-founded techniques and tools</strong></td><td class="c part">◐</td><td class="c yes">●</td><td class="c yes">●</td><td class="c yes">●</td><td>CMake, GoogleTest, Google Benchmark, GitHub Actions, SQLite C API, RAII</td></tr>
+          <tr><td><strong>5. Security mindset</strong></td><td class="c yes">●</td><td class="c yes">●</td><td class="c yes">●</td><td class="c yes">●</td><td>Sanitizers and Valgrind, input hardening, stack-overflow fix, parameterized SQL</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small" style="margin-top:12px">● fully demonstrated · ◐ partly demonstrated</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Files and downloads</h2>
+    <div class="grid3">
+      <a class="card" style="--c:var(--amber)" href="https://github.com/kamerado/CS499-Capstone/tree/main/CS300/CS-300-Project2"><h3>Original artifact</h3><p>The CS 300 Project Two code exactly as submitted.</p><span class="go">View on GitHub →</span></a>
+      <a class="card" style="--c:var(--ink)" href="https://github.com/kamerado/CS499-Capstone/tree/main/CS300-capstone-after/CS-300-Project2"><h3>Enhanced artifact</h3><p>All three enhancements, with tests, benchmarks and CI.</p><span class="go">View on GitHub →</span></a>
+      <a class="card" style="--c:var(--ink)" href="https://github.com/kamerado/CS499-Capstone/archive/refs/heads/main.zip"><h3>Download everything</h3><p>Original, annotated review copy and enhanced code as one zip.</p><span class="go">Download zip →</span></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Kamerado · CS 499 Computer Science Capstone · Southern New Hampshire University</span>
+    <span><a href="https://github.com/kamerado">github.com/kamerado</a></span>
+  </div>
+</footer>
+</body>
+</html>

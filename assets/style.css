@@ -1,0 +1,163 @@
+/* VOICE work: a portfolio shown to hiring managers and an instructor
+   IDEA a transit map: the artifact travels one line, Original -> Design -> Algorithms -> Database
+   PICTURE the route line itself, stations carrying the evidence of each stop
+   COLOUR white ground, near-black ink, line colours red / blue / green, amber for the start
+   TYPE Figtree 800 display + Figtree text, JetBrains Mono for code
+   LAYOUT laptop: title top-left, full-width route beneath; phone: route turns vertical */
+
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1116);
+--ink:light-dark(#111418,#e9edf2);
+--muted:light-dark(#545b66,#9aa3ae);
+--rule:light-dark(#e3e6ea,#262c35);
+--panel:light-dark(#f5f7f9,#161b22);
+--code:light-dark(#0f1720,#0a0d12);
+--red:#e6261f;--blue:#0a5cff;--green:#00a05a;--amber:#ffb400;
+--line:var(--ink)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Figtree",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration-thickness:2px;text-underline-offset:3px}
+a:hover{color:var(--blue)}
+img{max-width:100%}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band{padding-block:clamp(36px,5vw,72px)}
+.band+.band{border-top:1px solid var(--rule)}
+
+/* ---- Header / nav ---- */
+.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.top .wrap{display:flex;align-items:center;gap:20px;min-height:60px;flex-wrap:wrap}
+.brand{font-weight:800;text-decoration:none;letter-spacing:-.01em;display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand i{width:14px;height:14px;border-radius:50%;border:4px solid var(--ink);display:inline-block}
+.nav{display:flex;gap:4px;flex-wrap:wrap;margin:0;padding:6px 0;list-style:none}
+.nav a{display:flex;align-items:center;gap:7px;padding:8px 11px;border-radius:8px;text-decoration:none;font-size:15px;font-weight:600;color:var(--muted)}
+.nav a:hover{background:var(--panel);color:var(--ink)}
+.nav a[aria-current]{color:var(--ink);background:var(--panel)}
+.nav b{width:10px;height:10px;border-radius:50%;background:var(--c,var(--ink))}
+
+/* ---- Type ---- */
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0 0 .5em}
+h1{font-size:clamp(36px,5.4vw,58px);font-weight:800;max-width:18ch}
+h2{font-size:clamp(26px,3vw,36px);font-weight:800}
+h3{font-size:21px;font-weight:700;letter-spacing:-.01em}
+p{margin:0 0 1em;max-width:68ch}
+.lede{font-size:clamp(18px,1.8vw,21px);color:var(--muted);max-width:60ch}
+.small{font-size:14px;color:var(--muted)}
+code{font:.88em "JetBrains Mono",ui-monospace,monospace;background:var(--panel);padding:.1em .35em;border-radius:4px}
+ul.clean{padding-left:1.1em;max-width:68ch}
+ul.clean li{margin-bottom:.45em}
+ul.clean li::marker{color:var(--c,var(--muted))}
+
+/* ---- Route map (home picture) ---- */
+.route{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:clamp(28px,4vw,48px)}
+.route::before{content:"";position:absolute;left:0;right:0;top:27px;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--amber) 0 25%,var(--red) 25% 50%,var(--blue) 50% 75%,var(--green) 75%)}
+.stop{position:relative;padding-right:18px;text-decoration:none;display:block}
+.stop .dot{display:block;width:66px;height:66px;border-radius:50%;background:var(--bg);border:12px solid var(--c);position:relative;z-index:1;transition:transform .15s}
+.stop:hover .dot{transform:scale(1.08)}
+.stop:hover{color:inherit}
+.stop .k{display:block;margin-top:14px;font-size:14px;font-weight:700;color:var(--c2,var(--c))}
+.stop .t{display:block;font-size:21px;font-weight:800;letter-spacing:-.01em;line-height:1.15;margin:2px 0 8px}
+.stop .d{display:block;font-size:15px;color:var(--muted);line-height:1.45}
+.stop .fig{display:block;margin-top:12px;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1;white-space:nowrap}
+.stop .fig small{display:block;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0;margin-top:4px;white-space:normal}
+
+/* ---- Hero ---- */
+.hero{padding-top:clamp(40px,6vw,84px)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:end}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;border-left:4px solid var(--ink);padding-left:22px}
+.facts div{font-size:14px;color:var(--muted)}
+.facts b{display:block;font-size:30px;font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1.05}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none;border:2px solid var(--ink)}
+.btn.solid{background:var(--ink);color:var(--bg)}
+.btn.solid:hover{color:var(--bg);background:var(--blue);border-color:var(--blue)}
+.btn:hover{border-color:var(--blue)}
+
+/* ---- Article layout ---- */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:clamp(24px,4vw,64px)}
+.cols>aside{position:sticky;top:84px;align-self:start}
+.toc{list-style:none;margin:0;padding:0;border-left:2px solid var(--rule)}
+.toc a{display:block;padding:6px 0 6px 14px;margin-left:-2px;border-left:2px solid transparent;text-decoration:none;color:var(--muted);font-size:15px;font-weight:600}
+.toc a:hover{border-color:var(--c,var(--ink));color:var(--ink)}
+.prose h2{margin-top:1.6em}
+.prose h2:first-child{margin-top:0}
+.prose h3{margin-top:1.4em}
+
+/* Line ribbon heading on enhancement pages */
+.linehead{display:flex;align-items:center;gap:14px;margin-bottom:18px;font-weight:700;font-size:15px;color:var(--c)}
+.linehead .dot{width:34px;height:34px;border-radius:50%;border:7px solid var(--c);flex:none}
+.linehead .bar{height:7px;flex:1;max-width:220px;border-radius:4px;background:var(--c)}
+
+/* ---- Panels, tables, code ---- */
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{display:block;background:var(--panel);border-radius:12px;padding:22px;text-decoration:none;border-top:6px solid var(--c,var(--ink))}
+a.card:hover{color:inherit;outline:2px solid var(--c)}
+.card h3{margin-bottom:.35em}
+.card p{font-size:15px;color:var(--muted);margin:0}
+.card .go{display:inline-block;margin-top:12px;font-weight:700;font-size:15px;color:var(--c)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:700;font-size:14px;color:var(--muted)}
+td.c{text-align:center;font-weight:800}
+.yes{color:var(--green)}
+.part{color:var(--amber)}
+.diff{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 26px}
+.diff figure{margin:0;background:var(--code);border-radius:10px;overflow:hidden}
+.diff figcaption{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;font-size:13px;font-weight:700;color:#c9d1db;background:rgba(255,255,255,.05)}
+.diff figcaption span:last-child{font-weight:500;color:#8b95a3}
+.before figcaption{box-shadow:inset 4px 0 var(--red)}
+.after figcaption{box-shadow:inset 4px 0 var(--green)}
+pre{margin:0;padding:14px;overflow-x:auto;font:13px/1.55 "JetBrains Mono",ui-monospace,monospace;color:#dfe6ee}
+pre .cm{color:#7d8896}
+pre .bad{color:#ff8a80}
+pre .ok{color:#7ee2a8}
+.note{background:var(--panel);border-left:4px solid var(--amber);border-radius:0 10px 10px 0;padding:14px 18px;font-size:15px;margin:18px 0}
+.note p:last-child{margin:0}
+
+/* Benchmark bars */
+.bench{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:6px 14px;align-items:center;font-size:14px;margin:12px 0 6px}
+.bench .lab{font-weight:600;white-space:nowrap}
+.bench .track{height:18px;background:var(--panel);border-radius:4px;overflow:hidden}
+.bench .bar{height:100%;border-radius:4px}
+.bench .v{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)}
+.bench .grp{grid-column:1/-1;font-weight:800;font-size:15px;margin-top:12px}
+
+/* Video */
+.video{position:relative;aspect-ratio:16/9;background:var(--code);border-radius:12px;overflow:hidden;display:grid;place-items:center;color:#c9d1db;text-align:center;padding:24px}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.play{width:84px;height:84px;border-radius:50%;border:10px solid var(--amber);margin:0 auto 14px;position:relative}
+.play::after{content:"";position:absolute;left:30px;top:20px;border-left:22px solid var(--amber);border-top:14px solid transparent;border-bottom:14px solid transparent}
+
+/* Pager + footer */
+.pager{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pager a{display:block;padding:18px 20px;border:2px solid var(--rule);border-radius:12px;text-decoration:none}
+.pager a:hover{border-color:var(--c,var(--ink));color:inherit}
+.pager .next{text-align:right}
+.pager small{display:block;color:var(--muted);font-size:13px;font-weight:600}
+.pager b{font-size:18px}
+footer{border-top:1px solid var(--rule);padding-block:32px;font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media(max-width:900px){
+.hero-grid,.cols{grid-template-columns:minmax(0,1fr)}
+.cols>aside{position:static}
+.toc{display:flex;flex-wrap:wrap;gap:4px 14px;border:0}
+.toc a{padding:4px 0;border:0;margin:0}
+.grid3{grid-template-columns:minmax(0,1fr)}
+.diff{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){
+.top{position:static}
+.route{grid-template-columns:minmax(0,1fr);gap:26px}
+.route::before{left:27px;right:auto;top:0;bottom:0;width:12px;height:auto;background:linear-gradient(180deg,var(--amber) 0 25%,var(--red) 25% 50%,var(--blue) 50% 75%,var(--green) 75%)}
+.stop{display:grid;grid-template-columns:66px minmax(0,1fr);column-gap:18px;padding:0}
+.stop .dot{grid-row:1/span 5}
+.stop .k{margin-top:4px}
+.grid2,.pager{grid-template-columns:minmax(0,1fr)}
+.pager .next{text-align:left}
+.nav a{padding:7px 8px;font-size:14px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 5px}.facts b{font-size:26px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.stop .dot{transition:none}}

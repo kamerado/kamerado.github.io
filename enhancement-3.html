@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Enhancement 3: Databases · CS 499 ePortfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.arch{display:grid;gap:10px;max-width:640px}
+.layer{border:2px solid var(--rule);border-radius:10px;padding:12px 16px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:baseline}
+.layer b{font-size:17px}
+.layer span{font-size:14px;color:var(--muted)}
+.layer.iface{border-color:var(--green);border-style:dashed}
+.arrow{width:4px;height:16px;background:var(--green);margin-left:28px;border-radius:2px}
+.backs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.backs .layer{background:var(--panel);border-color:transparent;border-top:5px solid var(--green)}
+</style>
+</head>
+<body style="--c:var(--green)">
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html"><i></i>Kamerado · CS 499 ePortfolio</a>
+    <ul class="nav">
+      <li><a href="index.html">Self-assessment</a></li>
+      <li><a href="code-review.html" style="--c:var(--amber)"><b></b>Code review</a></li>
+      <li><a href="enhancement-1.html" style="--c:var(--red)"><b></b>Design</a></li>
+      <li><a href="enhancement-2.html" style="--c:var(--blue)"><b></b>Algorithms</a></li>
+      <li><a href="enhancement-3.html" style="--c:var(--green)" aria-current="page"><b></b>Databases</a></li>
+    </ul>
+  </div>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid" style="align-items:start">
+    <div>
+      <div class="linehead"><span class="dot"></span><span class="bar"></span>Enhancement 3 · Databases</div>
+      <h1>A real database behind a clean storage interface</h1>
+      <p class="lede">The planner used to reparse a read-only CSV on every run and accepted bad data silently. It now keeps its catalog in a normalized SQLite database that enforces its own integrity, with the AVL tree and graph acting as a fast in-memory cache.</p>
+      <div class="btns">
+        <a class="btn solid" href="https://github.com/kamerado/CS499-Capstone/blob/main/CS300-capstone-after/CS-300-Project2/src/sqlite_repository.cpp">sqlite_repository.cpp</a>
+        <a class="btn" href="https://github.com/kamerado/CS499-Capstone/blob/main/CS300-capstone-after/CS-300-Project2/inc/course_repository.h">Interface</a>
+        <a class="btn" href="narratives/enhancement-3-narrative.docx">Narrative (.docx)</a>
+      </div>
+    </div>
+    <div class="arch" aria-label="Architecture">
+      <div class="layer"><b>CLI · main.cpp</b><span>menus and console I/O</span></div>
+      <div class="arrow"></div>
+      <div class="layer"><b>CourseService</b><span>validation, cycle detection, AVL + graph cache</span></div>
+      <div class="arrow"></div>
+      <div class="layer iface"><b>ICourseRepository</b><span>abstract storage interface</span></div>
+      <div class="arrow"></div>
+      <div class="backs">
+        <div class="layer"><b>SqliteRepository</b><span>source of truth</span></div>
+        <div class="layer"><b>CsvRepository</b><span>read-only import</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>The schema enforces the rules, not just the code</h2>
+    <div class="diff">
+      <figure class="after"><figcaption><span>Normalized schema</span><span>keys, foreign keys, checks</span></figcaption>
+<pre>CREATE TABLE courses (
+  course_id TEXT PRIMARY KEY NOT NULL,
+  title     TEXT NOT NULL <span class="ok">CHECK (length(title) &gt; 0)</span>
+);
+CREATE TABLE prerequisites (
+  course_id TEXT NOT NULL <span class="ok">REFERENCES courses ON DELETE CASCADE</span>,
+  prereq_id TEXT NOT NULL <span class="ok">REFERENCES courses</span>,
+  PRIMARY KEY (course_id, prereq_id),
+  <span class="ok">CHECK (course_id &lt;&gt; prereq_id)</span>
+);
+CREATE INDEX idx_prerequisites_prereq ON prerequisites(prereq_id);
+CREATE TABLE completed_courses (
+  course_id TEXT PRIMARY KEY <span class="ok">REFERENCES courses ON DELETE CASCADE</span>
+);</pre></figure>
+      <figure class="after"><figcaption><span>Courses a student can take next</span><span>pure SQL</span></figcaption>
+<pre>SELECT c.course_id, c.title
+FROM courses c
+WHERE c.course_id NOT IN
+      (SELECT course_id FROM completed_courses)
+  AND NOT EXISTS (
+      SELECT 1 FROM prerequisites p
+      WHERE p.course_id = c.course_id
+        AND p.prereq_id NOT IN
+            (SELECT course_id FROM completed_courses))
+ORDER BY c.course_id;
+<span class="cm">-- A test walks a whole degree and checks this</span>
+<span class="cm">-- matches the in-memory graph at every step.</span></pre></figure>
+    </div>
+    <h3>Every value is bound, never concatenated</h3>
+    <div class="diff">
+      <figure class="before"><figcaption><span>What a naive version looks like</span><span>injectable</span></figcaption>
+<pre><span class="cm">// Never written in this project, shown for contrast:</span>
+<span class="bad">std::string sql = "INSERT INTO courses VALUES ('"
+                + id + "', '" + title + "')";</span>
+sqlite3_exec(db, sql.c_str(), ...);
+<span class="cm">// id = "x'); DROP TABLE courses;--" breaks out.</span></pre></figure>
+      <figure class="after"><figcaption><span>Enhanced · sqlite_repository.cpp</span><span>prepared, RAII</span></figcaption>
+<pre>Statement s(db_.get(),
+  "INSERT INTO courses (course_id, title) VALUES (<span class="ok">?, ?</span>)");
+s.<span class="ok">bind</span>(1, course.courseID).<span class="ok">bind</span>(2, course.courseTitle);
+try {
+  s.run();
+} catch (const SqliteError &amp;e) {
+  if (e.code() == SQLITE_CONSTRAINT_PRIMARYKEY)
+    throw DuplicateCourseError(course.courseID);
+  throw;
+}</pre></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap cols">
+    <aside>
+      <h2 style="font-size:22px">Narrative</h2>
+      <ul class="toc">
+        <li><a href="#artifact">The artifact</a></li>
+        <li><a href="#why">Why I included it</a></li>
+        <li><a href="#outcomes">Course outcomes</a></li>
+        <li><a href="#reflection">Reflection</a></li>
+      </ul>
+    </aside>
+    <article class="prose">
+      <h2 id="artifact">The artifact</h2>
+      <p>The artifact is the course planner I wrote for CS 300, Data Structures and Algorithms. It is a C++ command-line program that loads a university course catalog and lets an advisor print the course list or look up a course and its prerequisites. In Enhancement 1 I restructured and hardened it, and in Enhancement 2 I added an AVL tree and a prerequisite graph. For this enhancement, completed in November 2026, I gave it a real database.</p>
+
+      <h2 id="why">Why I included it, and how it was improved</h2>
+      <p>The original program had no persistence. It reparsed a read-only CSV file on every run, could not add or change courses, and quietly accepted bad data such as duplicate IDs and prerequisites that didn't exist. I chose it because those are exactly the problems a relational database solves.</p>
+      <ul class="clean">
+        <li><strong>A storage interface.</strong> I built the layered design from my Module One plan. The menu talks only to <code>CourseService</code>, and the service talks only to <code>ICourseRepository</code>, an abstract base class implemented by a read-only <code>CsvRepository</code> and a new <code>SqliteRepository</code>. <code>main()</code> is the only place that chooses between them, so adding SQLite did not change the business logic or the menu.</li>
+        <li><strong>A normalized SQLite schema.</strong> The <code>courses</code>, <code>prerequisites</code> and <code>completed_courses</code> tables use primary keys, foreign keys and <code>CHECK</code> constraints. The database itself rejects duplicate courses, unknown prerequisites and courses that require themselves, even if the C++ code has a bug. A test writes straight to the file to prove it.</li>
+        <li><strong>Secure, reliable data access.</strong> Every query is a prepared statement with bound parameters, and a test confirms an SQL injection string is stored as plain text. Every write runs in a transaction, so a failed CSV import leaves the database exactly as it was. SQLite connections and statements are wrapped in RAII classes, so they are always closed, even when an exception is thrown. <code>PRAGMA user_version</code> versions the schema, so a database from a newer version is refused instead of misread.</li>
+        <li><strong>New features.</strong> Advisors can add, update and remove courses, mark courses completed, and ask which courses a student can take next. That question is answered both in SQL and in memory, and a test walks through a whole degree to confirm the two answers always match.</li>
+      </ul>
+      <p>I also made the build portable. SQLite is compiled from its official single-file source, checked against its published SHA3-256 hash, so nothing has to be installed on Linux or Windows and a tampered download fails the build.</p>
+
+      <h2 id="outcomes">Course outcomes</h2>
+      <p>I met the outcomes I planned in Module One. For <strong>Outcome 4</strong>, I applied schema design, SQL, transactions, the SQLite C API, and dependency inversion through an interface. For <strong>Outcome 5</strong>, I used parameterized queries, constraints that protect data integrity, and all-or-nothing writes. For <strong>Outcome 3</strong>, I made a deliberate trade-off: the database is the source of truth, while the AVL tree and graph act as a fast in-memory cache. Testing also supports <strong>Outcomes 1 and 2</strong>: the repository contract tests are written only against the interface, so the same tests check every backend, and another developer can add a backend and know immediately whether it behaves correctly.</p>
+      <p>One update to my plan: the stretch goal of a REST API is not done. Because of the interface design, it could be added later as one more class without changing the service or the menu.</p>
+
+      <h2 id="reflection">Reflection</h2>
+      <p>The biggest lesson was where each rule belongs. The database can enforce keys and references, but it cannot detect circular prerequisites such as A → B → A. That check had to stay in the service, which validates the whole catalog before anything is written. I also learned to keep the cache and storage in step: a change goes to the database first, and the in-memory tree updates only after the write succeeds, so a failed write never leaves the two out of sync.</p>
+      <p>I faced several challenges. SQLite turns foreign keys off by default, and they must be switched on for every connection, so I added a check that the setting really took effect. The CSV file lists some courses before their prerequisites, which broke the foreign keys during import; I fixed it by inserting all courses first and all prerequisites second, inside one transaction. The interface from my Module One diagram had never been built in Enhancement 1, so I built the whole storage layer in this enhancement. Relying on an installed SQLite library would have made Windows builds difficult, and compiling it from source solved that.</p>
+      <p>Throughout, I checked my work with AddressSanitizer, UndefinedBehaviorSanitizer, and a script that runs every menu option. This reinforced a habit I want to keep as a backend engineer: proving code is correct with evidence, not assumptions.</p>
+    </article>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap pager">
+    <a href="enhancement-2.html" style="--c:var(--blue)"><small>← Previous</small><b>Enhancement 2: Algorithms</b></a>
+    <a class="next" href="index.html"><small>Back to start →</small><b>Self-assessment</b></a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Kamerado · CS 499 Computer Science Capstone · Southern New Hampshire University</span>
+    <span><a href="https://github.com/kamerado">github.com/kamerado</a></span>
+  </div>
+</footer>
+</body>
+</html>

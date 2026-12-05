@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Enhancement 1: Software Design · CS 499 ePortfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body style="--c:var(--red)">
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html"><i></i>Kamerado · CS 499 ePortfolio</a>
+    <ul class="nav">
+      <li><a href="index.html">Self-assessment</a></li>
+      <li><a href="code-review.html" style="--c:var(--amber)"><b></b>Code review</a></li>
+      <li><a href="enhancement-1.html" style="--c:var(--red)" aria-current="page"><b></b>Design</a></li>
+      <li><a href="enhancement-2.html" style="--c:var(--blue)"><b></b>Algorithms</a></li>
+      <li><a href="enhancement-3.html" style="--c:var(--green)"><b></b>Databases</a></li>
+    </ul>
+  </div>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="linehead"><span class="dot"></span><span class="bar"></span>Enhancement 1 · Software design and engineering</div>
+      <h1>From one leaky file to a tested, memory-safe codebase</h1>
+      <p class="lede">I restructured the course planner into modules, made memory ownership explicit, hardened every input path, and added a build, test and CI pipeline that proves it stays correct.</p>
+      <div class="btns">
+        <a class="btn solid" href="https://github.com/kamerado/CS499-Capstone/tree/main/CS300-capstone-after/CS-300-Project2">Enhanced code</a>
+        <a class="btn" href="https://github.com/kamerado/CS499-Capstone/blob/main/CS300/CS-300-Project2/main.cpp">Original code</a>
+        <a class="btn" href="narratives/enhancement-1-narrative.docx">Narrative (.docx)</a>
+      </div>
+    </div>
+    <div class="facts" style="border-color:var(--red)">
+      <div><b>1 → 20</b>source files, one-way dependencies</div>
+      <div><b>216 B → 0</b>leaked memory (Valgrind)</div>
+      <div><b>4</b>crash and corruption bugs fixed</div>
+      <div><b>2</b>CI jobs on every push: normal and sanitizer</div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Before and after</h2>
+    <h3>Parsing the CSV file</h3>
+    <div class="diff">
+      <figure class="before"><figcaption><span>Original · main.cpp</span><span>leaks, exits</span></figcaption>
+<pre><span class="bad">Rows *rows = new Rows();</span>      <span class="cm">// never freed</span>
+for (; it != _originalFile.end(); it++) {
+  <span class="bad">Row *row = new Row();</span>       <span class="cm">// one leak per line</span>
+  ...
+  if (row-&gt;size() &lt; 2) {
+    std::cout &lt;&lt; "Error: CSV is formated incorrectly.";
+    <span class="bad">exit(1);</span>                  <span class="cm">// kills the program</span>
+  }
+  rows-&gt;push_back(*row);
+}</pre></figure>
+      <figure class="after"><figcaption><span>Enhanced · src/csv.cpp</span><span>values, typed errors</span></figcaption>
+<pre><span class="ok">Rows rows;</span>                    <span class="cm">// owned by value</span>
+...
+row.push_back(<span class="ok">trim</span>(it-&gt;substr(tokenStart, ...)));
+if (row.size() &lt; 2)
+  <span class="ok">throw CSVInvalidFormatException(lineNum);</span>
+if (row[0].empty())
+  <span class="ok">throw CSVMissingCourseIDException(lineNum);</span>
+for (std::size_t i = 2; i &lt; row.size(); i++)
+  if (row[0] == row[i])
+    <span class="ok">throw CSVSelfIsPrereqException(lineNum);</span>
+rows.push_back(row);</pre></figure>
+    </div>
+    <h3>Who owns a tree node</h3>
+    <div class="diff">
+      <figure class="before"><figcaption><span>Original · main.cpp</span><span>copyable, raw</span></figcaption>
+<pre>template &lt;typename T&gt; struct Node {
+  T item;
+  <span class="bad">std::string key;</span>   <span class="cm">// duplicate of item's ID</span>
+  <span class="bad">Node *left;</span>
+  <span class="bad">Node *right;</span>
+};
+<span class="cm">// No copy rules: copying the tree shares</span>
+<span class="cm">// nodes, and both destructors free them.</span></pre></figure>
+      <figure class="after"><figcaption><span>Enhanced · inc/bst.h</span><span>owned, move-only</span></figcaption>
+<pre>T item;                       <span class="cm">// key derived from item</span>
+<span class="ok">std::unique_ptr&lt;Node&gt; left;</span>
+<span class="ok">std::unique_ptr&lt;Node&gt; right;</span>
+
+<span class="ok">BinarySearchTree(const BinarySearchTree &amp;) = delete;</span>
+<span class="ok">BinarySearchTree &amp;operator=(const BinarySearchTree &amp;) = delete;</span>
+BinarySearchTree(BinarySearchTree &amp;&amp;) = default;
+<span class="cm">// The double free is now a compile error.</span></pre></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap cols">
+    <aside>
+      <h2 style="font-size:22px">Narrative</h2>
+      <ul class="toc">
+        <li><a href="#artifact">The artifact</a></li>
+        <li><a href="#why">Why I included it</a></li>
+        <li><a href="#outcomes">Course outcomes</a></li>
+        <li><a href="#reflection">Reflection</a></li>
+      </ul>
+    </aside>
+    <article class="prose">
+      <h2 id="artifact">The artifact</h2>
+      <p>The artifact is a command-line course planner I wrote in C++ for CS 300, Data Structures and Algorithms, as Project Two. It was designed for academic advisors at a fictional university. The program reads a course catalog from a CSV file, stores each course in a binary search tree keyed by course ID, and lets the user print every course in alphanumeric order or look up a single course with its prerequisites. The original version met the assignment requirements, but it was a single source file with manual memory management, minimal input validation and no automated tests. I completed this enhancement in November 2026.</p>
+
+      <h2 id="why">Why I included it, and how it was improved</h2>
+      <p>I chose this artifact because it is small enough to understand completely but has the kinds of problems that matter in real systems software: memory ownership, untrusted input, error handling, and code that can't be tested. My career goals are in backend and systems engineering, where C++ is common and these mistakes cause crashes and security vulnerabilities. Improving my own earlier code also let me show how my judgment has grown, not just my ability to write new features.</p>
+      <p>The code review I recorded earlier in the course found several defects, and the enhancement addressed each one.</p>
+      <ul class="clean">
+        <li><strong>Memory safety through ownership design.</strong> The original tree used raw <code>new</code> and <code>delete</code> and relied on the compiler-generated copy constructor, so any copy of the tree would share nodes and both destructors would free them. I replaced the raw pointers with <code>std::unique_ptr</code>, so each node owns its children and plain pointers only observe. I deleted the copy operations and defaulted the moves. A double free that previously compiled and crashed now fails to compile, and a <code>static_assert</code> in the tests checks this on every build.</li>
+        <li><strong>Correctness fixes.</strong> Removing the root left a dangling pointer, removing a node with two children corrupted the tree's ordering, printing before loading dereferenced a null pointer, and loading twice duplicated every course. Each bug is fixed and covered by a unit test.</li>
+        <li><strong>Removing duplicated state.</strong> Each node stored the course ID twice. Deriving the key from the item removed the chance for the two copies to disagree, which also fixed the two-children removal bug.</li>
+        <li><strong>Input hardening.</strong> Menu input rejects non-numeric, partially numeric (<code>123abc</code>) and out-of-range values and handles end of input. The CSV parser trims whitespace and Windows line endings, ignores trailing commas, validates every row, and checks the whole file for duplicate IDs and unknown prerequisites. Typed exceptions report the line number or course ID instead of calling <code>exit(1)</code>.</li>
+        <li><strong>Structure and tooling.</strong> I split the single file into modules for the course type, the tree, CSV parsing and input helpers, with dependencies flowing one way, and removed the POSIX-only headers. I added CMake, GoogleTest, Google Benchmark, and a GitHub Actions pipeline that runs the tests normally and under AddressSanitizer and UndefinedBehaviorSanitizer on every push.</li>
+      </ul>
+
+      <h2 id="outcomes">Course outcomes</h2>
+      <p>In Module One I planned for this enhancement to meet <strong>Outcome 4</strong> (well-founded techniques and tools) and <strong>Outcome 5</strong> (security mindset), and I believe it meets both. For Outcome 4, I used RAII and smart pointers, const correctness, CMake, unit testing and continuous integration. For Outcome 5, I treated both the menu and the CSV file as untrusted input and used AddressSanitizer, UndefinedBehaviorSanitizer and Valgrind to confirm the memory errors from my review are gone. The enhancement also contributes to <strong>Outcome 1</strong>, because the README, module structure and automated checks let other developers contribute safely.</p>
+      <p>I made two updates to my plan. I moved from C++17 to C++20 to use <code>std::format</code>, and updated the build and README to match. I also built a benchmark harness that records the plain tree's baseline on sorted and shuffled input, which became the comparison point for the AVL tree in Enhancement 2.</p>
+
+      <h2 id="reflection">Reflection</h2>
+      <p>The most valuable thing I learned was to think about ownership as part of the design rather than as cleanup. When I first converted the tree to <code>std::unique_ptr</code>, I treated it as a mechanical substitution and changed every pointer. The compiler rejected most of it, and the versions that did compile were worse: using <code>std::move</code> on the traversal pointer in the insert function would have emptied the tree on the first insert. Working through those errors taught me to ask, for each pointer, whether it owns the object or only looks at it.</p>
+      <p>I also learned that fixing the right underlying problem can resolve several symptoms at once. Deriving the node's key from its course removed a whole category of bugs, including one I had planned to fix separately. While changing the removal function to take its key by reference, I found that the key passed to the recursive call referred to the node being deleted. It happened not to be read after deletion, but I changed it so the code no longer depends on that, because the rebalancing code I planned for the AVL tree would have triggered it.</p>
+      <p>Input validation forced me to make design decisions rather than just write checks. I chose to reject malformed menu input instead of guessing, because a guess could run an option the user never chose, but to accept trailing commas, which spreadsheet tools produce routinely. I separated checks that run on one line from checks that need the whole file, and used a hash set so the prerequisite check runs in linear rather than quadratic time.</p>
+      <p>The biggest challenges were C++ details I had not dealt with before. Template member functions are only compiled when used, so bugs in untested functions went unnoticed until something called them. Continuous integration was completely new to me, and seeing a deliberately broken test turn the pipeline red, then green after the fix, showed me why teams rely on automated checks. The original program worked on the sample data, and at the time I considered that finished. I now judge code by what happens when it receives unexpected input, when it is misused, and whether a change can be verified automatically.</p>
+    </article>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Evidence</h2>
+    <div class="grid3">
+      <a class="card" href="https://github.com/kamerado/CS499-Capstone/blob/main/CS300-capstone-after/CS-300-Project2/memory_tests/valgrind_before.txt"><h3>Valgrind, before</h3><p>216 bytes definitely lost in 9 blocks from the original parser.</p><span class="go">Open report →</span></a>
+      <a class="card" href="https://github.com/kamerado/CS499-Capstone/blob/main/CS300-capstone-after/CS-300-Project2/memory_tests/valgrind_app_after.txt"><h3>Valgrind, after</h3><p>0 bytes in use at exit, 0 errors.</p><span class="go">Open report →</span></a>
+      <a class="card" href="https://github.com/kamerado/CS499-Capstone/actions/workflows/ci.yml"><h3>CI pipeline</h3><p>Build, test and sanitizer jobs on every push.</p><span class="go">View runs →</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap pager">
+    <a href="code-review.html" style="--c:var(--amber)"><small>← Previous</small><b>Code review</b></a>
+    <a class="next" href="enhancement-2.html" style="--c:var(--blue)"><small>Next →</small><b>Enhancement 2: Algorithms</b></a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Kamerado · CS 499 Computer Science Capstone · Southern New Hampshire University</span>
+    <span><a href="https://github.com/kamerado">github.com/kamerado</a></span>
+  </div>
+</footer>
+</body>
+</html>

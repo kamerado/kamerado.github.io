@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Enhancement 2: Algorithms · CS 499 ePortfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body style="--c:var(--blue)">
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html"><i></i>Kamerado · CS 499 ePortfolio</a>
+    <ul class="nav">
+      <li><a href="index.html">Self-assessment</a></li>
+      <li><a href="code-review.html" style="--c:var(--amber)"><b></b>Code review</a></li>
+      <li><a href="enhancement-1.html" style="--c:var(--red)"><b></b>Design</a></li>
+      <li><a href="enhancement-2.html" style="--c:var(--blue)" aria-current="page"><b></b>Algorithms</a></li>
+      <li><a href="enhancement-3.html" style="--c:var(--green)"><b></b>Databases</a></li>
+    </ul>
+  </div>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="linehead"><span class="dot"></span><span class="bar"></span>Enhancement 2 · Algorithms and data structures</div>
+      <h1>A balanced tree turns a 341 ms load into 1.7 ms</h1>
+      <p class="lede">Course catalogs arrive sorted, which turned my original tree into a linked list. I added a self-balancing AVL tree, a prerequisite graph, and benchmarks that measure both the gains and the costs.</p>
+      <div class="btns">
+        <a class="btn solid" href="https://github.com/kamerado/CS499-Capstone/blob/main/CS300-capstone-after/CS-300-Project2/inc/avl.h">avl.h</a>
+        <a class="btn" href="https://github.com/kamerado/CS499-Capstone/blob/main/CS300-capstone-after/CS-300-Project2/src/graph.cpp">graph.cpp</a>
+        <a class="btn" href="narratives/enhancement-2-narrative.docx">Narrative (.docx)</a>
+      </div>
+    </div>
+    <div class="facts" style="border-color:var(--blue)">
+      <div><b>8,192 → 14</b>tree height, sorted catalog</div>
+      <div><b>198×</b>faster sorted load at n = 8,192</div>
+      <div><b>O(V + E)</b>prerequisite queries on the graph</div>
+      <div><b>3</b>graph algorithms: Kahn's, DFS, cycle detection</div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Benchmark: original BST against the AVL tree</h2>
+    <p>Time to build or search a whole tree of course IDs. Bars are scaled within each pair.</p>
+    <div class="grid2">
+      <div>
+        <div class="bench">
+          <div class="grp">Insert, sorted input, n = 8,192</div>
+          <span class="lab">BST</span><div class="track"><div class="bar" style="width:100%;background:var(--red)"></div></div><span class="v">341.16 ms</span>
+          <span class="lab">AVL</span><div class="track"><div class="bar" style="width:.6%;min-width:3px;background:var(--blue)"></div></div><span class="v">1.72 ms</span>
+          <div class="grp">Search every course, sorted input, n = 8,192</div>
+          <span class="lab">BST</span><div class="track"><div class="bar" style="width:100%;background:var(--red)"></div></div><span class="v">105.31 ms</span>
+          <span class="lab">AVL</span><div class="track"><div class="bar" style="width:.9%;min-width:3px;background:var(--blue)"></div></div><span class="v">0.88 ms</span>
+        </div>
+      </div>
+      <div>
+        <div class="bench">
+          <div class="grp">Insert, shuffled input, n = 8,192</div>
+          <span class="lab">BST</span><div class="track"><div class="bar" style="width:100%;background:var(--red)"></div></div><span class="v">3.77 ms</span>
+          <span class="lab">AVL</span><div class="track"><div class="bar" style="width:76%;background:var(--blue)"></div></div><span class="v">2.86 ms</span>
+          <div class="grp">Search every course, shuffled input, n = 8,192</div>
+          <span class="lab">BST</span><div class="track"><div class="bar" style="width:80%;background:var(--red)"></div></div><span class="v">1.48 ms</span>
+          <span class="lab">AVL</span><div class="track"><div class="bar" style="width:100%;background:var(--blue)"></div></div><span class="v">1.86 ms</span>
+        </div>
+      </div>
+    </div>
+    <div class="scroll" style="margin-top:22px">
+      <table>
+        <thead><tr><th>Courses</th><th>Sorted insert, BST</th><th>Sorted insert, AVL</th><th>Speedup</th><th>Height BST / AVL</th></tr></thead>
+        <tbody>
+          <tr><td>256</td><td>360.17 µs</td><td>34.20 µs</td><td><strong>10.5×</strong></td><td>256 / 9</td></tr>
+          <tr><td>1,024</td><td>5.26 ms</td><td>167.53 µs</td><td><strong>31.4×</strong></td><td>1,024 / 11</td></tr>
+          <tr><td>4,096</td><td>92.93 ms</td><td>874.91 µs</td><td><strong>106.2×</strong></td><td>4,096 / 13</td></tr>
+          <tr><td>8,192</td><td>341.16 ms</td><td>1.72 ms</td><td><strong>198.2×</strong></td><td>8,192 / 14</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note"><p><strong>The honest part.</strong> On shuffled input the plain BST is already fairly balanced (height 29 for 8,192 courses), and searching it was about 20% faster than the AVL tree in this run. The AVL tree's value is a guaranteed worst case, which matters because sorted input is the normal case for this data. Google Benchmark, Release build, GCC 13 on Linux; the harness is in <a href="https://github.com/kamerado/CS499-Capstone/blob/main/CS300-capstone-after/CS-300-Project2/bench/tree_bench.cpp">bench/tree_bench.cpp</a>.</p></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Before and after</h2>
+    <div class="diff">
+      <figure class="before"><figcaption><span>Original · main.cpp</span><span>unbalanced, allows duplicates</span></figcaption>
+<pre>while (current != nullptr) {
+  parent = current;
+  if (key &lt; current-&gt;key)
+    current = current-&gt;left;
+  else  <span class="cm">// larger <span class="bad">or equal</span> goes right</span>
+    current = current-&gt;right;
+}
+<span class="cm">// Sorted keys always go right:</span>
+<span class="cm">// <span class="bad">the tree becomes a linked list, O(n) search.</span></span></pre></figure>
+      <figure class="after"><figcaption><span>Enhanced · inc/avl.h</span><span>height ≈ 1.44 log₂ n</span></figcaption>
+<pre>int b = node-&gt;balance();
+if (b &gt; 1) {                       <span class="cm">// left-heavy</span>
+  if (node-&gt;left-&gt;balance() &lt; 0)   <span class="cm">// left-right case</span>
+    node-&gt;left = <span class="ok">rotateLeft</span>(std::move(node-&gt;left));
+  return <span class="ok">rotateRight</span>(std::move(node));
+}
+if (b &lt; -1) {                      <span class="cm">// right-heavy</span>
+  if (node-&gt;right-&gt;balance() &gt; 0)  <span class="cm">// right-left case</span>
+    node-&gt;right = <span class="ok">rotateRight</span>(std::move(node-&gt;right));
+  return <span class="ok">rotateLeft</span>(std::move(node));
+}</pre></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap cols">
+    <aside>
+      <h2 style="font-size:22px">Narrative</h2>
+      <ul class="toc">
+        <li><a href="#artifact">The artifact</a></li>
+        <li><a href="#why">Why I included it</a></li>
+        <li><a href="#outcomes">Course outcomes</a></li>
+        <li><a href="#reflection">Reflection</a></li>
+      </ul>
+    </aside>
+    <article class="prose">
+      <h2 id="artifact">The artifact</h2>
+      <p>The artifact is the course planner I originally wrote for CS 300, Data Structures and Algorithms. It is a C++ command-line program that loads a university course catalog, stores the courses in a binary search tree, and lets an advisor print the full course list or look up one course and its prerequisites. In Enhancement 1 I restructured it into modules, made it memory-safe, and added tests and continuous integration. For this enhancement, completed in November 2026, I improved the data structures and algorithms behind it: a self-balancing AVL tree, a directed prerequisite graph, and tools to measure, test and visualize both.</p>
+
+      <h2 id="why">Why I included it, and how it was improved</h2>
+      <p>I chose this artifact because its main weakness was an algorithms problem that only shows up under real conditions. Course catalogs are usually sorted by course ID, and inserting sorted keys into an unbalanced binary search tree produces a linked list. Search becomes O(n), and loading the catalog becomes O(n²). The eight-course sample file hid this completely, which made the artifact a good way to show that I can analyze a design, not just write code that works on one input.</p>
+      <ul class="clean">
+        <li><strong>AVL tree.</strong> I wrote <code>avl.h</code>, a templated, self-balancing tree that stores a height in each node and restores balance with single and double rotations after every insertion and deletion, guaranteeing a height of about 1.44·log₂(n). On 8,192 sorted course IDs the AVL tree has a height of 14; the original tree's height is 8,192. I kept the original tree with the same public interface, so the program can switch between them at runtime and the benchmark compares them fairly.</li>
+        <li><strong>Prerequisite graph.</strong> The trees answer "find this course" but not how courses relate. <code>PrereqGraph</code> is a directed graph stored as adjacency lists, with each edge running from a prerequisite to the course that needs it. It produces a topological order with Kahn's algorithm, groups courses into terms by their longest prerequisite chain, finds all direct and indirect prerequisites with depth-first search, and detects circular prerequisites. My CSV validation caught a course that listed itself, but not a loop like A → B → A; now the loader rejects such a file and reports the exact loop.</li>
+        <li><strong>Measurement and evidence.</strong> I extended my Google Benchmark harness to measure insertion and search for both trees on sorted and shuffled input. At 8,192 courses, loading sorted data took 341 ms in the BST and 1.7 ms in the AVL tree, a 198× speedup. I wrote more than 160 GoogleTest unit tests across the parser, both trees and the graph. The central test checks the AVL invariants after every operation: ordering, correct stored heights, and a balance factor of at most 1. A terminal tree printer and an SVG export make the difference between a degenerate and a balanced tree visible as well as measurable.</li>
+      </ul>
+
+      <h2 id="outcomes">Course outcomes</h2>
+      <p>I planned for this enhancement to meet <strong>Outcome 3</strong>, designing and evaluating computing solutions using algorithmic principles while managing trade-offs, and I believe it meets it. I chose each structure for the question it answers: the AVL tree for O(log n) lookups and the graph for relationship queries in O(V + E). I also evaluated the costs. On shuffled input the AVL tree is not faster than the plain BST, and searching was slower in my benchmark because its extra bookkeeping buys nothing when the input is already random. Its value is a guaranteed worst case.</p>
+      <p>The enhancement also contributes to <strong>Outcome 2</strong> through the benchmark comparison and visualizations, and to <strong>Outcome 5</strong>. A degenerate tree is a denial-of-service risk: destroying a 1,000,000-node chain with the default recursive destructor crashes from stack overflow, so I replaced it with an iterative <code>Clear()</code>. Cycle detection also rejects malformed input that would make the course plan impossible to compute.</p>
+      <p>One update to my plan: I wrote in Module One that the graph would use depth-first search for cycle detection and topological sorting. I used Kahn's algorithm for both, because it produces the order and detects a cycle in the same pass, and with a min-heap it gives the same output on every run, which made it straightforward to test. Depth-first search is still used to find all prerequisites of a course.</p>
+
+      <h2 id="reflection">Reflection</h2>
+      <p>The most important thing I learned is to define the invariant first and then test that invariant directly. My first AVL drafts compiled and looked reasonable, but they were wrong in ways small hand-made examples never revealed: my rebalancing function fixed the zig-zag cases but never performed the main rotation. Once I wrote a validator that checks ordering, heights and balance across the whole tree, and ran it after every operation in a randomized test against <code>std::set</code>, a bug could no longer hide behind an example that happened to work.</p>
+      <p>Combining <code>std::unique_ptr</code> with rotations was my biggest technical challenge. A rotation rearranges three pointers, but after <code>std::move</code> the source pointer is empty. My first version moved a node into its new parent and then updated it through the old pointer, which dereferenced null. Reordering the steps so each node is finished before it is handed off also put the height updates in the correct bottom-up order. Ownership rules and algorithm correctness turned out to be connected, not separate concerns.</p>
+      <p>I also learned that a design decision can have consequences far from where it is made. Recursive destruction of <code>unique_ptr</code> is invisible in normal use, but it made the unbalanced tree crash during cleanup. The modular structure from Enhancement 1 paid off: adding a second tree and a graph did not require changing the CSV parser, and the graph depends only on course IDs, so it can be tested on its own.</p>
+      <p>Finally, this enhancement made me more careful about fair evaluation. While preparing the benchmark I noticed the original BST checks for duplicates with a separate search before inserting, walking the tree twice, while my AVL tree does it in one pass. That gives the AVL tree an advantage unrelated to balancing, and I account for it when interpreting the results. A measurement is only as convincing as its setup.</p>
+    </article>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap pager">
+    <a href="enhancement-1.html" style="--c:var(--red)"><small>← Previous</small><b>Enhancement 1: Software design</b></a>
+    <a class="next" href="enhancement-3.html" style="--c:var(--green)"><small>Next →</small><b>Enhancement 3: Databases</b></a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Kamerado · CS 499 Computer Science Capstone · Southern New Hampshire University</span>
+    <span><a href="https://github.com/kamerado">github.com/kamerado</a></span>
+  </div>
+</footer>
+</body>
+</html>
